@@ -1,0 +1,88 @@
+name: PlotTwist
+options:
+  bundleIdPrefix: com.plottwist
+  deploymentTarget:
+    iOS: "17.0"
+
+targets:
+  PlotTwist:
+    type: application
+    platform: iOS
+    sources:
+      - path: PlotTwist
+        excludes:
+          - "**/*.md"
+          - PlotTwist.entitlements
+          - Store/Products.storekit
+          - Info.plist
+      - path: Shared
+    dependencies:
+      - target: SafariExtension
+        embed: true
+      - target: ShareExtension
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.plottwist.app
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: 5.0
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: PlotTwist/PlotTwist.entitlements
+    info:
+      path: PlotTwist/Info.plist
+
+  SafariExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SafariExtension
+        excludes:
+          - SafariExtension.entitlements
+          - Info.plist
+          - Resources/images
+      # Folder reference so images/icon-*.png keeps its subfolder in the
+      # bundle — manifest.json references them by that path.
+      - path: SafariExtension/Resources/images
+        type: folder
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.plottwist.app.safari-extension
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: 5.0
+        CODE_SIGN_ENTITLEMENTS: SafariExtension/SafariExtension.entitlements
+        SKIP_INSTALL: true
+    info:
+      path: SafariExtension/Info.plist
+
+  ShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+        excludes:
+          - ShareExtension.entitlements
+          - Info.plist
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.plottwist.app.share-extension
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: 5.0
+        CODE_SIGN_ENTITLEMENTS: ShareExtension/ShareExtension.entitlements
+        SKIP_INSTALL: true
+    info:
+      path: ShareExtension/Info.plist
+
+schemes:
+  PlotTwist:
+    build:
+      targets:
+        PlotTwist: all
+    run:
+      config: Debug
+    archive:
+      config: Release

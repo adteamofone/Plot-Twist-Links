@@ -1,0 +1,58 @@
+workflows:
+  plot-twist-testflight:
+    name: Plot Twist → TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      vars:
+        BUNDLE_ID: com.plottwist.app
+        SAFARI_EXTENSION_BUNDLE_ID: com.plottwist.app.safari-extension
+        SHARE_EXTENSION_BUNDLE_ID: com.plottwist.app.share-extension
+        XCODE_SCHEME: PlotTwist
+        # ── Set these as ENCRYPTED variables in the Codemagic UI ──
+        # (the "human touch" step — see README.md; same 4 vars as Duezy,
+        # the App Store Connect API key is account-wide and can be reused)
+        # APP_STORE_CONNECT_ISSUER_ID
+        # APP_STORE_CONNECT_KEY_IDENTIFIER
+        # APP_STORE_CONNECT_PRIVATE_KEY      (contents of the .p8 file)
+        # CERTIFICATE_PRIVATE_KEY            (password for the code-signing keychain)
+      xcode: latest
+      cocoapods: default
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Install xcodegen
+        script: |
+          brew install xcodegen
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate
+      - name: Set up keychain for code signing
+        script: |
+          keychain initialize
+      - name: Fetch signing files from App Store Connect
+        script: |
+          # App + both extensions each need their own provisioning profile.
+          # --create registers the App IDs (with App Groups) if missing.
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          app-store-connect fetch-signing-files "$SAFARI_EXTENSION_BUNDLE_ID" --type IOS_APP_STORE --create
+          app-store-connect fetch-signing-files "$SHARE_EXTENSION_BUNDLE_ID" --type IOS_APP_STORE --create
+      - name: Apply signing profiles to project
+        script: |
+          xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          xcode-project build-ipa \
+            --project "PlotTwist.xcodeproj" \
+            --scheme "$XCODE_SCHEME"
+      - name: Publish to TestFlight
+        script: |
+          IPA_PATH=$(find "$CM_BUILD_DIR" -name "*.ipa" | head -n 1)
+          echo "Uploading $IPA_PATH"
+          app-store-connect publish --path "$IPA_PATH"
+    artifacts:
+      - build/ios/ipa/*.ipa
