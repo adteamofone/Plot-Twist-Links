@@ -80,9 +80,13 @@ plot-twist/
    Pushing to `main` triggers the TestFlight workflow.
 6. **Privacy policy + terms URLs** (before App Store submission) —
    `StoreKitConfig` currently points at `plottwist.example` placeholders
-   (marked `TODO-DOMAIN`). Register a domain, publish both pages,
-   replace the URLs. App Review requires a real privacy policy, and
-   subscription paywalls must link terms.
+   (marked `TODO-DOMAIN`). Charles picked **plottwistlinks.com**
+   (2026-12-16; registration to confirm). Draft pages ready in
+   `website/` (`index.html`, `privacy.html`, `terms.html`,
+   `support.html`) — fill in `[SUPPORT-EMAIL]` and effective dates,
+   publish them at `/`, `/privacy`, `/terms`, `/support`, then swap the
+   placeholder URLs in `Configuration.swift`. App Review requires a real
+   privacy policy, and subscription paywalls must link terms.
 7. **Real app icon** — the bundled icon is a generated placeholder
    (blue square, white rings). Fine for TestFlight, replace before
    submission.
