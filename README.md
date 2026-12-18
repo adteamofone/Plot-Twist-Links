@@ -47,15 +47,46 @@ plot-twist/
 | Monthly $2.99 | `com.plottwist.app.pro.monthly` |
 | Yearly $23.99 | `com.plottwist.app.pro.yearly` |
 
+## Compile check — no Developer account needed
+
+You don't need the $99 Apple Developer enrollment to find out whether
+this code compiles. The `compile-check` workflow in `codemagic.yaml`
+builds the app (with both extensions embedded) for the iOS Simulator
+with code signing disabled — no certificates, no provisioning
+profiles, no env vars. Signing is only required to install on a real
+iPhone, use TestFlight, or submit to the App Store.
+
+**Connect and run it:**
+
+1. Sign in at [codemagic.io](https://codemagic.io) with GitHub.
+2. **Add application** → pick **adteamofone/Plot-Twist-Links** →
+   when asked, choose **codemagic.yaml** as the configuration (not the
+   workflow editor), so Codemagic uses the workflows in this repo.
+3. Codemagic lists both workflows. Run **"Compile check (unsigned,
+   no Developer account)"** — either hit **Start new build** and pick
+   it manually, or just push to `main` (it triggers automatically).
+   The free tier includes macOS build minutes, so this costs nothing.
+4. Heads-up: pushing to `main` also triggers the TestFlight
+   workflow, which **will fail** until the Developer account and the
+   4 encrypted env vars exist. That's expected — ignore that red
+   build (or disable that workflow in the Codemagic UI) until
+   enrollment is done. The compile-check result is the one that
+   matters right now.
+
+**What the result means:**
+
+- **Green** — every Swift file in the app, Safari extension, and
+  Share extension compiles. The scaffold is sound; the remaining
+  gates are enrollment, signing, and App Store Connect setup.
+- **Red** — the build log names the file and line that failed. Send
+  Synthi⁵one the log (or the failing step's output) and it gets
+  fixed and pushed; repeat until green. A red first build is normal
+  for never-compiled code and costs nothing but a few minutes.
+
 ## Your turn (human-touch steps)
 
-1. **GitHub repo** — create a repo (suggested name: `plot-twist`), then:
-   ```bash
-   cd ~/workspace/plot-twist
-   git remote add origin <your-repo-url>
-   git push -u origin main
-   ```
-   (Repo is already initialized with an initial commit; no remote set.)
+1. **GitHub repo** — done 2026-12-18: **adteamofone/Plot-Twist-Links**,
+   initial scaffold pushed to `main`.
 2. **Apple Developer Program** — same enrollment gate as Duezy; nothing
    builds for TestFlight until that's active.
 3. **App Store Connect app record** — create the app with bundle ID
@@ -87,9 +118,9 @@ plot-twist/
    publish them at `/`, `/privacy`, `/terms`, `/support`, then swap the
    placeholder URLs in `Configuration.swift`. App Review requires a real
    privacy policy, and subscription paywalls must link terms.
-7. **Real app icon** — the bundled icon is a generated placeholder
-   (blue square, white rings). Fine for TestFlight, replace before
-   submission.
+7. **Real app icon** — done: concept A (screenshot card peeling back
+   to reveal an amber chain link), installed at 1024×1024 plus Safari
+   extension sizes.
 
 ## Testing the capture flow (once on TestFlight)
 

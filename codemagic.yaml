@@ -56,3 +56,45 @@ workflows:
           app-store-connect publish --path "$IPA_PATH"
     artifacts:
       - build/ios/ipa/*.ipa
+
+  # ────────────────────────────────────────────────────────────────
+  # Unsigned compile check — NO Apple Developer account needed.
+  # Builds the app scheme (which embeds both extensions) for the
+  # iOS Simulator with code signing disabled, so every Swift file
+  # in all three targets gets compiled. No certificates, no
+  # provisioning profiles, no env vars. A compile error anywhere
+  # fails the build; that's the whole point. This answers "does
+  # the code compile?" before the $99 enrollment — it does NOT
+  # produce anything installable (no device build, no TestFlight).
+  # ────────────────────────────────────────────────────────────────
+  compile-check:
+    name: Compile check (unsigned, no Developer account)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      vars:
+        XCODE_SCHEME: PlotTwist
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Install xcodegen
+        script: |
+          brew install xcodegen
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate
+      - name: Build for iOS Simulator (signing disabled)
+        script: |
+          set -o pipefail
+          xcodebuild build \
+            -project "PlotTwist.xcodeproj" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Debug \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
