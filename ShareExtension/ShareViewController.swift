@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        let view = ShareView(
+        let shareView = ShareView(
             extensionContext: extensionContext,
             onFinish: { [weak self] in
                 self?.extensionContext?.completeRequest(returningItems: nil)
@@ -23,7 +23,7 @@ final class ShareViewController: UIViewController {
                 )
             }
         )
-        let host = UIHostingController(rootView: view)
+        let host = UIHostingController(rootView: shareView)
         addChild(host)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]

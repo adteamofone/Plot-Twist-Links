@@ -1,4 +1,5 @@
 import Foundation
+import SafariServices
 import UIKit
 
 /// Native side of the Safari Web Extension.

@@ -210,7 +210,7 @@ struct PaywallView: View {
                     .font(.headline)
                     .foregroundStyle(.primary)
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isSelected ? .blue : .secondary)
+                    .foregroundStyle(isSelected ? Color.blue : Color(.secondaryLabel))
             }
             .padding()
             .background(Color(.secondarySystemBackground))
