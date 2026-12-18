@@ -18,12 +18,12 @@ workflows:
         # CERTIFICATE_PRIVATE_KEY            (password for the code-signing keychain)
       xcode: latest
       cocoapods: default
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
+    # No push trigger on purpose: this workflow cannot succeed until
+    # Apple Developer enrollment + the 4 encrypted env vars exist, so
+    # auto-triggering it would just burn macOS minutes on a guaranteed
+    # red build next to every compile-check. Run it manually from the
+    # Codemagic UI once enrollment is done; re-add a push trigger then
+    # if wanted. (compile-check below keeps its push trigger.)
     scripts:
       - name: Install xcodegen
         script: |

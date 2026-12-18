@@ -66,12 +66,11 @@ iPhone, use TestFlight, or submit to the App Store.
    no Developer account)"** — either hit **Start new build** and pick
    it manually, or just push to `main` (it triggers automatically).
    The free tier includes macOS build minutes, so this costs nothing.
-4. Heads-up: pushing to `main` also triggers the TestFlight
-   workflow, which **will fail** until the Developer account and the
-   4 encrypted env vars exist. That's expected — ignore that red
-   build (or disable that workflow in the Codemagic UI) until
-   enrollment is done. The compile-check result is the one that
-   matters right now.
+4. The TestFlight workflow has **no push trigger** on purpose — it
+   cannot succeed until the Developer account and the 4 encrypted
+   env vars exist, so it stays manual-only in the Codemagic UI
+   instead of failing red next to every compile-check. Run it by
+   hand once enrollment is done.
 
 **What the result means:**
 
