@@ -113,7 +113,7 @@ struct ShareView: View {
                    let loaded = try? await provider.loadItem(
                        forTypeIdentifier: UTType.image.identifier
                    ),
-                   let image = loaded as? UIImage {
+                   let image = Self.image(from: loaded) {
                     sharedImage = image
                 }
                 // Plain text that contains a URL (common from chat apps).
@@ -130,6 +130,22 @@ struct ShareView: View {
                 }
             }
         }
+    }
+
+    /// Host apps deliver shared images three ways: a UIImage, raw Data,
+    /// or a file URL. Handle all three so the image doesn't silently drop.
+    private static func image(from loaded: NSSecureCoding?) -> UIImage? {
+        if let image = loaded as? UIImage {
+            return image
+        }
+        if let data = loaded as? Data {
+            return UIImage(data: data)
+        }
+        if let url = loaded as? URL, url.isFileURL,
+           let data = try? Data(contentsOf: url) {
+            return UIImage(data: data)
+        }
+        return nil
     }
 
     private static func firstURL(in text: String) -> URL? {
